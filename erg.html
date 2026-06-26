@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema de Relatórios</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial;
+}
+
+body{
+    background:#f2f2f2;
+}
+
+/* LOGIN */
+#login{
+    width:350px;
+    margin:120px auto;
+    background:white;
+    padding:25px;
+    border-radius:10px;
+    text-align:center;
+    box-shadow:0 0 10px rgba(0,0,0,0.2);
+}
+
+#login input{
+    width:100%;
+    padding:10px;
+    margin:10px 0;
+}
+
+#login button{
+    width:100%;
+    padding:10px;
+    background:#0066ff;
+    color:white;
+    border:none;
+    cursor:pointer;
+}
+
+/* SISTEMA */
+#sistema{
+    display:none;
+}
+
+header{
+    background:#0066ff;
+    color:white;
+    padding:15px;
+    text-align:center;
+}
+
+.container{
+    width:95%;
+    margin:auto;
+}
+
+main{
+    display:flex;
+}
+
+/* MENU */
+.menu{
+    width:220px;
+    background:#222;
+    min-height:100vh;
+    padding:15px;
+}
+
+.menu button{
+    width:100%;
+    padding:12px;
+    margin-bottom:10px;
+    border:none;
+    background:#444;
+    color:white;
+    cursor:pointer;
+}
+
+/* CONTEÚDO */
+.conteudo{
+    flex:1;
+    background:white;
+    padding:20px;
+}
+
+.linha input, .campo textarea{
+    width:100%;
+    padding:10px;
+    margin-top:5px;
+    margin-bottom:10px;
+}
+
+.salvar{
+    width:100%;
+    padding:12px;
+    background:green;
+    color:white;
+    border:none;
+    cursor:pointer;
+}
+
+/* RELATÓRIOS */
+.relatorio{
+    background:#eee;
+    padding:10px;
+    margin-top:10px;
+    border-radius:5px;
+}
+
+.relatorio button{
+    margin-top:5px;
+    padding:5px 10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="login">
+    <h2>Login</h2>
+
+    <input type="password" id="senha" placeholder="Senha">
+
+    <button onclick="entrar()">Entrar</button>
+</div>
+
+<!-- SISTEMA -->
+<div id="sistema">
+
+<header>
+    <h1>Sistema de Relatórios</h1>
+</header>
+
+<div class="container">
+
+<main>
+
+<aside class="menu">
+    <button>Novo Relatório</button>
+    <button onclick="mostrarRelatorios()">Relatórios</button>
+</aside>
+
+<section class="conteudo">
+
+<h2>Novo Relatório</h2>
+
+<form id="relatorio">
+
+<div class="linha">
+    <label>Gmail</label>
+    <input type="email" id="gmail" placeholder="exemplo@gmail.com" required>
+</div>
+
+<div class="linha">
+    <label>Setor</label>
+    <input type="text" id="setor">
+</div>
+
+<div class="linha">
+    <label>Responsável</label>
+    <input type="text" id="responsavel">
+</div>
+
+<div class="linha">
+    <label>Data</label>
+    <input type="date" id="data">
+</div>
+
+<div class="campo">
+    <label>Atividades</label>
+    <textarea id="atividades"></textarea>
+</div>
+
+<div class="campo">
+    <label>Problemas</label>
+    <textarea id="problemas"></textarea>
+</div>
+
+<div class="campo">
+    <label>Soluções</label>
+    <textarea id="solucoes"></textarea>
+</div>
+
+<div class="campo">
+    <label>Observações</label>
+    <textarea id="observacoes"></textarea>
+</div>
+
+<button class="salvar" type="submit">
+Salvar Relatório
+</button>
+
+</form>
+
+<div id="lista"></div>
+
+<script>
+
+const SENHA = "10022011";
+
+/* LOGIN */
+function entrar(){
+
+    if(document.getElementById("senha").value === SENHA){
+
+        document.getElementById("login").style.display = "none";
+        document.getElementById("sistema").style.display = "block";
+
+        document.getElementById("data").valueAsDate = new Date();
+
+        mostrarRelatorios();
+
+    }else{
+        alert("Senha incorreta!");
+    }
+
+}
+
+/* SALVAR */
+document.getElementById("relatorio").addEventListener("submit", function(e){
+
+    e.preventDefault();
+
+    let gmail = document.getElementById("gmail").value;
+
+    if(!gmail.endsWith("@gmail.com")){
+        alert("É obrigatório usar um Gmail válido (@gmail.com)!");
+        return;
+    }
+
+    let relatorios = JSON.parse(localStorage.getItem("relatorios")) || [];
+
+    relatorios.push({
+
+        gmail: gmail,
+        setor: document.getElementById("setor").value,
+        responsavel: document.getElementById("responsavel").value,
+        data: document.getElementById("data").value,
+        atividades: document.getElementById("atividades").value,
+        problemas: document.getElementById("problemas").value,
+        solucoes: document.getElementById("solucoes").value,
+        observacoes: document.getElementById("observacoes").value
+
+    });
+
+    localStorage.setItem("relatorios", JSON.stringify(relatorios));
+
+    alert("Relatório salvo!");
+
+    this.reset();
+    document.getElementById("data").valueAsDate = new Date();
+
+    mostrarRelatorios();
+
+});
+
+/* LISTAR */
+function mostrarRelatorios(){
+
+    let relatorios = JSON.parse(localStorage.getItem("relatorios")) || [];
+
+    let lista = document.getElementById("lista");
+
+    lista.innerHTML = "<h2>Relatórios Salvos</h2>";
+
+    relatorios.forEach((r,i)=>{
+
+        lista.innerHTML += `
+        <div class="relatorio">
+
+            <p><b>Gmail:</b> ${r.gmail}</p>
+            <p><b>Setor:</b> ${r.setor}</p>
+            <p><b>Responsável:</b> ${r.responsavel}</p>
+            <p><b>Data:</b> ${r.data}</p>
+            <p><b>Atividades:</b> ${r.atividades}</p>
+            <p><b>Problemas:</b> ${r.problemas}</p>
+            <p><b>Soluções:</b> ${r.solucoes}</p>
+            <p><b>Observações:</b> ${r.observacoes}</p>
+
+            <button onclick="editar(${i})">Editar</button>
+            <button onclick="excluir(${i})">Excluir</button>
+
+        </div>
+        `;
+
+    });
+
+}
+
+/* EXCLUIR */
+function excluir(i){
+
+    let relatorios = JSON.parse(localStorage.getItem("relatorios")) || [];
+
+    if(confirm("Deseja excluir?")){
+
+        relatorios.splice(i,1);
+
+        localStorage.setItem("relatorios", JSON.stringify(relatorios));
+
+        mostrarRelatorios();
+
+    }
+
+}
+
+/* EDITAR */
+function editar(i){
+
+    let relatorios = JSON.parse(localStorage.getItem("relatorios")) || [];
+
+    let r = relatorios[i];
+
+    document.getElementById("gmail").value = r.gmail;
+    document.getElementById("setor").value = r.setor;
+    document.getElementById("responsavel").value = r.responsavel;
+    document.getElementById("data").value = r.data;
+    document.getElementById("atividades").value = r.atividades;
+    document.getElementById("problemas").value = r.problemas;
+    document.getElementById("solucoes").value = r.solucoes;
+    document.getElementById("observacoes").value = r.observacoes;
+
+    relatorios.splice(i,1);
+
+    localStorage.setItem("relatorios", JSON.stringify(relatorios));
+
+    mostrarRelatorios();
+
+}
+
+</script>
+
+</div>
+
+</div>
+
+</body>
+</html>
